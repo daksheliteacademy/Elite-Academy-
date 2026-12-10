@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Elite Academy: Free Sainik School & RMS Batches</title>
+<meta name="claude:search" content="Elite Academy is a free online coaching app for Sainik School and RMS entrance students. Students enroll in free batches for Class 6 or Class 9 and open lectures, notes and DPPs added by the teacher. Looks like a coaching app such as PW or Sukhoi Academy, with batches and bottom tabs.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f3f8;--card:#fff;--ink:#14213d;--muted:#5b6478;--navy:#14213d;--gold:#f5a524;--line:#dde2ee;--bad:#c0392b;--onnavy:#fff;--ongold:#14213d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1424;--card:#172038;--ink:#eef1fa;--muted:#a3aec9;--navy:#22315a;--line:#2a3558;--bad:#ff8a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1424;--card:#172038;--ink:#eef1fa;--muted:#a3aec9;--navy:#22315a;--line:#2a3558;--bad:#ff8a7a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;min-height:100vh}
+header{background:var(--navy);color:var(--onnavy);padding:14px 16px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header b{font-size:1.35rem;font-weight:900}
+header span{color:var(--gold);font-weight:800}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:10}
+main{max-width:560px;margin:0 auto;padding:14px 14px calc(84px + env(safe-area-inset-bottom,0px))}
+h2{font-size:1.1rem;font-weight:800;margin:0 0 4px}
+h3{font-size:1.05rem;font-weight:900;margin:16px 0 6px}
+p{margin:4px 0}.muted{color:var(--muted)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.hero{background:var(--navy);color:var(--onnavy);border-radius:16px;padding:16px;margin:4px 0 12px}
+.hero p{margin:2px 0}
+.tag{display:inline-block;font-size:.8rem;font-weight:800;border-radius:8px;padding:2px 8px;margin:0 6px 4px 0;background:var(--bg);color:var(--muted);border:1.5px solid var(--line)}
+.tag.free{background:var(--gold);color:var(--ongold);border-color:var(--gold)}
+button,.btn{font:inherit;font-weight:800;cursor:pointer;border:2px solid var(--gold);background:var(--gold);color:var(--ongold);border-radius:12px;padding:10px 16px;text-decoration:none;display:inline-block}
+button.alt,.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+button.dk{background:var(--navy);border-color:var(--navy);color:var(--onnavy)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:inherit;width:100%;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 10px}
+label{font-weight:800;font-size:.92rem}
+.tabs{display:flex;gap:8px;margin:10px 0}.tabs button{flex:1;padding:9px 6px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:0;padding:12px 4px;font-size:.9rem}
+nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
+.danger{color:var(--bad);border-color:var(--bad);background:transparent;padding:5px 12px;margin-left:8px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--navy);color:var(--onnavy);padding:12px;border-radius:12px;font-weight:800;text-align:center;z-index:9}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><b>Elite <span>Academy</span></b></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="toast" class="hide" role="status"></div>
+<script type="application/json" id="data">{"batches":[],"items":[],"wa":""}</script>
+<script>
+var SRC="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+var D=JSON.parse(document.getElementById("data").textContent);
+var app=document.getElementById("app"),art=null,isT=false,v="home",cur=null,bt="lec",pend=null,ST=null;
+try{ST=JSON.parse(localStorage.getItem("ea-student")||"null")}catch(e){}
+function E(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+function ok(u){return /^https:\/\//.test(u||"")}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.remove("hide");setTimeout(function(){t.classList.add("hide")},3000)}
+function lvl(x){return x==="0"?"Class 6 aur 9":"Class "+x}
+function sv(){try{localStorage.setItem("ea-student",JSON.stringify(ST))}catch(e){}}
+function lnk(u,t,alt){if(!ok(u))return null;var a=E("a","btn"+(alt?" alt":""),t);a.href=u;a.target="_blank";a.rel="noopener noreferrer";return a}
+function go(x,id){v=x;if(id)cur=id;window.scrollTo(0,0);render()}
+function B(c,t,f){var b=E("button",c,t);b.onclick=f;return b}
+
+function nav(){var n=document.getElementById("nav");n.textContent="";
+  [["home","Home"],["mine","My Batches"],["me","Profile"]].forEach(function(x){n.appendChild(B(v===x[0]||(v==="batch"&&x[0]==="mine")?"on":"",x[1],function(){go(x[0])}))})}
+function visible(){return D.batches.filter(function(b){return isT||!ST||b.l==="0"||b.l===ST.c})}
+
+function render(){
+  nav();app.textContent="";
+  if(v==="home")home();else if(v==="mine")mine();else if(v==="me")me();else batch();
+}
+function bcard(b,full){
+  var c=E("div","card");c.appendChild(E("h2","",b.t));
+  c.appendChild(E("span","tag free","FREE"));c.appendChild(E("span","tag",lvl(b.l)));
+  if(b.d)c.appendChild(E("p","muted",b.d));
+  var on=ST&&ST.e&&ST.e.indexOf(b.id)>-1,p=E("p");
+  if(on||isT)p.appendChild(B("dk","Batch kholo",function(){go("batch",b.id)}));
+  else p.appendChild(B("","Free me enroll karo",function(){
+    if(!ST){toast("Pehle apna naam likho");window.scrollTo(0,0);return}
+    ST.e=(ST.e||[]).concat(b.id);sv();toast("Enroll ho gaye!");go("batch",b.id)}));
+  c.appendChild(p);return c}
+
+function home(){
+  var h=E("div","hero");h.appendChild(E("h2","",ST?"Namaste, "+ST.n:"Elite Academy me swagat hai"));
+  h.appendChild(E("p","","Sainik School aur RMS ki tayyari. Sab batches bilkul free."));app.appendChild(h);
+  if(!ST&&!isT){
+    var c=E("div","card");c.appendChild(E("h2","","Pehle profile banao"));
+    var l1=E("label","","Tumhara naam"),n=E("input");n.maxLength=40;n.autocomplete="name";
+    var l2=E("label","","Class"),s=E("select");[["6","Class 6 entry (5th pass)"],["9","Class 9 entry (8th pass)"]].forEach(function(o){var op=E("option","",o[1]);op.value=o[0];s.appendChild(op)});
+    c.append(l1,n,l2,s,B("dk","Shuru karo",function(){var nm=n.value.trim();if(!nm){toast("Naam likho");return}ST={n:nm,c:s.value,e:[]};sv();render()}));app.appendChild(c)}
+  app.appendChild(E("h3","","Batches"));
+  var bs=visible();if(!bs.length)app.appendChild(E("div","card muted","Abhi koi batch nahi hai. Teacher jaldi naye batches add karenge."));
+  bs.forEach(function(b){app.appendChild(bcard(b))});
+  if(isT)panel();
+}
+function mine(){
+  app.appendChild(E("h3","","My Batches"));
+  var bs=D.batches.filter(function(b){return ST&&ST.e&&ST.e.indexOf(b.id)>-1});
+  if(!bs.length)app.appendChild(E("div","card muted","Tumne abhi koi batch join nahi kiya. Home par jakar free me enroll karo."));
+  bs.forEach(function(b){app.appendChild(bcard(b))});
+}
+function me(){
+  app.appendChild(E("h3","","Profile"));
+  var c=E("div","card");
+  if(ST){c.appendChild(E("h2","",ST.n));c.appendChild(E("p","muted",lvl(ST.c)+" | "+(ST.e||[]).length+" batch"));
+    var p=E("p");p.appendChild(B("alt","Profile badlo",function(){ST=null;try{localStorage.removeItem("ea-student")}catch(e){}go("home")}));c.appendChild(p)}
+  else c.appendChild(E("p","muted","Home par jakar profile banao."));
+  app.appendChild(c);
+  if(D.wa){var w=lnk("https://wa.me/"+D.wa+(ST?"?text="+encodeURIComponent("Namaste sir, main "+ST.n+" ("+lvl(ST.c)+"). Elite Academy me enroll kiya hai."):""),"Teacher ko WhatsApp karo");var q=E("div","card");q.appendChild(E("h2","","Doubt ya help"));var pp=E("p");if(w)pp.appendChild(w);q.appendChild(pp);app.appendChild(q)}
+}
+function batch(){
+  var b=D.batches.filter(function(x){return x.id===cur})[0];
+  if(!b){go("home");return}
+  app.appendChild(B("alt","Wapas",function(){go("mine")}));
+  app.appendChild(E("h3","",b.t));if(b.d)app.appendChild(E("p","muted",b.d));
+  var t=E("div","tabs");[["lec","Lectures"],["note","Notes"],["dpp","DPP"]].forEach(function(x){t.appendChild(B(bt===x[0]?"dk":"alt",x[1],function(){bt=x[0];render()}))});app.appendChild(t);
+  var L=D.items.filter(function(i){return i.b===b.id&&i.k===bt});
+  if(!L.length)app.appendChild(E("div","card muted","Yahan abhi kuch add nahi hua."));
+  L.forEach(function(i){var c=E("div","card");c.appendChild(E("h2","",i.t));if(i.w)c.appendChild(E("span","tag",i.w));
+    var p=E("p"),a=lnk(i.u,bt==="lec"?"Dekho":"Kholo");if(a)p.appendChild(a);
+    if(isT)p.appendChild(B("danger",pend===i.id?"Pakka hatana hai?":"Hatao",function(){if(pend!==i.id){pend=i.id;render();return}D.items=D.items.filter(function(y){return y.id!==i.id});pend=null;save()}));
+    c.appendChild(p);app.appendChild(c)});
+  if(isT)app.appendChild(B("danger","Ye batch hatao",function(){if(pend!==b.id){pend=b.id;render();toast("Dobara dabao, pakka hatana hai?");return}D.batches=D.batches.filter(function(y){return y.id!==b.id});D.items=D.items.filter(function(y){return y.b!==b.id});pend=null;v="home";save()}));
+}
+
+function F(p,lab,ph,tag){var l=E("label","",lab),i=E(tag||"input");if(ph)i.placeholder=ph;p.append(l,i);return i}
+function S(p,lab,opts){var l=E("label","",lab),s=E("select");opts.forEach(function(o){var op=E("option","",o[1]);op.value=o[0];s.appendChild(op)});p.append(l,s);return s}
+function panel(){
+  app.appendChild(E("h3","","Teacher panel"));
+  if(!art)app.appendChild(E("div","card muted","Save karne ke liye ye page artifact ke owner account se kholo."));
+  var c=E("div","card");c.appendChild(E("h2","","Naya batch"));
+  var t=F(c,"Batch ka naam","Sainik School Class 6 Complete Batch"),d=F(c,"Short description","Maths, GK, Reasoning, English","textarea"),lv=S(c,"Kiske liye",[["6","Class 6"],["9","Class 9"],["0","Dono"]]);
+  c.appendChild(B("dk","Batch add karo",function(){if(!t.value.trim()){toast("Naam likho");return}D.batches.unshift({id:"b"+Date.now(),t:t.value.trim(),d:d.value.trim(),l:lv.value});save()}));app.appendChild(c);
+  if(D.batches.length){
+    var c2=E("div","card");c2.appendChild(E("h2","","Lecture, notes ya DPP add karo"));
+    var bs=S(c2,"Batch",D.batches.map(function(b){return [b.id,b.t]})),k=S(c2,"Type",[["lec","Lecture (video ya live class)"],["note","Notes"],["dpp","DPP"]]),
+    t2=F(c2,"Title","Fractions Part 1"),w=F(c2,"Kab (optional)","Somvar, shaam 5 baje"),u=F(c2,"Link (https)","YouTube, Meet, Zoom ya Drive link");
+    c2.appendChild(B("dk","Add karo",function(){if(!t2.value.trim()){toast("Title likho");return}if(!ok(u.value.trim())){toast("Link https:// se shuru hona chahiye");return}
+      D.items.unshift({id:"i"+Date.now(),b:bs.value,k:k.value,t:t2.value.trim(),w:w.value.trim(),u:u.value.trim()});bt=k.value;save()}));app.appendChild(c2)}
+  var c3=E("div","card");c3.appendChild(E("h2","","WhatsApp number"));c3.appendChild(E("p","muted","Country code ke saath, jaise 919876543210. Students doubt ke liye message bhej sakenge."));
+  var wa=E("input");wa.value=D.wa||"";wa.inputMode="numeric";c3.append(wa,B("alt","Save karo",function(){D.wa=wa.value.replace(/\D/g,"").slice(0,15);save()}));app.appendChild(c3);
+}
+async function save(){
+  if(!art){toast("Save nahi ho sakta");return}
+  var json=JSON.stringify(D).replace(/</g,"\\u003c");
+  var html=SRC.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/,function(m,a,b){return a+json+b});
+  try{await art.publish(html);toast("Save ho gaya")}catch(e){toast(e&&e.code==="conflict"?"Page update ho gaya, dobara try karo":"Save nahi hua")}
+}
+render();
+(async function(){try{
+  if(!window.claude)return;
+  var u=await claude.use("user");if(u){isT=(await u.isOwner())||false}
+  art=await claude.use("artifact");
+  if(isT)render();
+}catch(e){}})();
+</script>
+</body>
+</html>
